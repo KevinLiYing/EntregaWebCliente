@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getPokemonCollection } from './services/pokeApi'
-import { transformPokemonData } from './utils/pokemon'
+import { filterPokemon, sortPokemon, transformPokemonData } from './utils/pokemon'
 
 const bulbasaurArtwork =
   'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png'
@@ -43,6 +43,17 @@ export function App() {
   const [pokemon, setPokemon] = useState([])
   const [isLoadingPokemon, setIsLoadingPokemon] = useState(true)
   const [pokemonError, setPokemonError] = useState('')
+  const [query, setQuery] = useState('')
+  const [selectedType, setSelectedType] = useState('all')
+  const [sortOrder, setSortOrder] = useState('original')
+
+  const availableTypes = [...new Set(pokemon.flatMap((item) => item.types))].sort()
+  const filteredPokemon = sortPokemon(
+    filterPokemon(pokemon, query).filter(
+      (item) => selectedType === 'all' || item.types.includes(selectedType),
+    ),
+    sortOrder,
+  )
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark)
@@ -220,6 +231,58 @@ export function App() {
             </p>
           </div>
 
+          <div className="mb-5 grid gap-4 md:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
+            <label className="grid gap-2 text-xs font-bold uppercase tracking-[0.12em] text-muted dark:text-paper/60">
+              <span>Buscar por nombre</span>
+              <span className="flex min-h-12 items-center gap-3 rounded-xl border border-line bg-white px-4 transition focus-within:border-moss dark:border-white/15 dark:bg-white/[0.03] dark:focus-within:border-citrus">
+                <svg aria-hidden="true" className="size-4 shrink-0" fill="none" viewBox="0 0 24 24">
+                  <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" strokeWidth="1.7" />
+                  <path d="m16 16 4.2 4.2" stroke="currentColor" strokeLinecap="round" strokeWidth="1.7" />
+                </svg>
+                <input
+                  className="w-full bg-transparent text-sm font-medium normal-case tracking-normal text-ink outline-none placeholder:text-muted/70 dark:text-paper dark:placeholder:text-paper/40"
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Ej. Bulbasaur"
+                  type="search"
+                  value={query}
+                />
+              </span>
+            </label>
+
+            <label className="grid gap-2 text-xs font-bold uppercase tracking-[0.12em] text-muted dark:text-paper/60">
+              <span>Tipo</span>
+              <select
+                className="min-h-12 rounded-xl border border-line bg-white px-4 text-sm font-medium normal-case tracking-normal text-ink outline-none transition focus:border-moss dark:border-white/15 dark:bg-ink dark:text-paper dark:focus:border-citrus"
+                onChange={(event) => setSelectedType(event.target.value)}
+                value={selectedType}
+              >
+                <option value="all">Todos los tipos</option>
+                {availableTypes.map((type) => (
+                  <option className="capitalize" key={type} value={type}>{type}</option>
+                ))}
+              </select>
+            </label>
+
+            <label className="grid gap-2 text-xs font-bold uppercase tracking-[0.12em] text-muted dark:text-paper/60">
+              <span>Ordenar por</span>
+              <select
+                className="min-h-12 rounded-xl border border-line bg-white px-4 text-sm font-medium normal-case tracking-normal text-ink outline-none transition focus:border-moss dark:border-white/15 dark:bg-ink dark:text-paper dark:focus:border-citrus"
+                onChange={(event) => setSortOrder(event.target.value)}
+                value={sortOrder}
+              >
+                <option value="original">Número de Pokédex</option>
+                <option value="stats-desc">Más puntos base</option>
+                <option value="stats-asc">Menos puntos base</option>
+              </select>
+            </label>
+          </div>
+
+          {!isLoadingPokemon && !pokemonError && (
+            <p aria-live="polite" className="mb-4 text-xs font-medium text-muted dark:text-paper/50">
+              {filteredPokemon.length} {filteredPokemon.length === 1 ? 'resultado' : 'resultados'}
+            </p>
+          )}
+
           {isLoadingPokemon && (
             <div
               aria-label="Cargando Pokémon"
@@ -249,9 +312,28 @@ export function App() {
             </p>
           )}
 
-          {!isLoadingPokemon && !pokemonError && (
+          {!isLoadingPokemon && !pokemonError && filteredPokemon.length === 0 && (
+            <div className="rounded-2xl border border-line p-6 text-center dark:border-white/10" role="status">
+              <p className="mb-4 text-sm text-muted dark:text-paper/60">
+                No hay Pokémon que coincidan con esta búsqueda y estos filtros.
+              </p>
+              <button
+                className="rounded-full bg-ink px-5 py-2.5 text-sm font-bold text-paper transition hover:bg-moss focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay dark:bg-citrus dark:text-ink dark:hover:bg-white"
+                onClick={() => {
+                  setQuery('')
+                  setSelectedType('all')
+                  setSortOrder('original')
+                }}
+                type="button"
+              >
+                Limpiar filtros
+              </button>
+            </div>
+          )}
+
+          {!isLoadingPokemon && !pokemonError && filteredPokemon.length > 0 && (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {pokemon.map((item) => (
+              {filteredPokemon.map((item) => (
                 <article
                   className="group rounded-3xl border border-line bg-white p-4 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-ink/5 dark:border-white/10 dark:bg-white/[0.03] dark:hover:shadow-black/20"
                   key={item.id}
