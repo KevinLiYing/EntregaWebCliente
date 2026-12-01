@@ -3,14 +3,6 @@
 Landing page para descubrir los Pokémon de Kanto, basada en la Pokédex de la
 entrega 3. La colección carga datos reales de [PokéAPI](https://pokeapi.co/).
 
-## Tecnología
-
-- React 19 y Vite
-- Tailwind CSS v4.3.5 con el plugin oficial de Vite
-- Configuración CSS-first en `src/index.css` mediante `@import`, `@theme` y
-  tokens de color, tipografía y animación
-- Sin `tailwind.config.js`
-
 ## Funcionalidades
 
 - Diseño responsive mobile-first con tema claro y oscuro.
@@ -40,11 +32,17 @@ Se usó Copilot como apoyo para configurar Tailwind CSS v4 y desarrollar la
 landing, sus estilos responsive y la integración de PokéAPI con búsqueda,
 filtros y orden. Revisé los cambios, comprobé la versión instalada de Tailwind
 y validé build, lint, carga de la colección, interacciones y diseño en anchos de
-360, 768 y 1280 píxeles. Los commits los realiza manualmente el autor.
+360, 768 y 1280 píxeles. Los commits los realiza manualmente.
 
-## Estructura
+## Autopsia
 
-- `src/App.jsx`: landing, tema y controles de la colección.
-- `src/services/pokeApi.js`: peticiones a PokéAPI.
-- `src/utils/pokemon.js`: transformación, búsqueda y orden de datos.
-- `src/index.css`: importación de Tailwind, tokens y animación.
+1. Guardo la búsqueda, el tipo seleccionado, el orden y el tema en el estado de
+   React. Así la interfaz no necesita consultar el DOM para saber qué mostrar.
+   Descarté buscar controles por sus clases CSS porque acoplaría la lógica al
+   aspecto y al marcado.
+
+2. Cargo la colección desde `services/pokeApi.js` y reutilizo las funciones de
+   `utils/pokemon.js` para transformar, filtrar y ordenar los datos. Descarté
+   hacer peticiones desde cada ficha: centralizar la carga evita duplicar
+   llamadas y mantiene los componentes visuales centrados en representar los
+   datos.

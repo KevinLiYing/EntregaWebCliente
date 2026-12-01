@@ -64,7 +64,7 @@ export function App() {
 
     async function loadPokemon() {
       try {
-        const result = await getPokemonCollection(6)
+        const result = await getPokemonCollection()
 
         if (isMounted) {
           setPokemon(transformPokemonData(result))
@@ -223,11 +223,11 @@ export function App() {
                 className="mt-3 max-w-xl text-3xl font-black leading-tight tracking-tight sm:text-4xl"
                 id="collection-title"
               >
-                Seis encuentros para abrir camino.
+                Los 151 encuentros de Kanto.
               </h2>
             </div>
             <p className="max-w-sm text-sm leading-6 text-muted dark:text-paper/60">
-              Fichas reales de PokéAPI: descubre su tipo y sus estadísticas base.
+              Explora los 151 Pokémon de Kanto por nombre, tipo y estadísticas base.
             </p>
           </div>
 
@@ -285,7 +285,7 @@ export function App() {
 
           {isLoadingPokemon && (
             <div
-              aria-label="Cargando Pokémon"
+              aria-label="Cargando la Pokédex de Kanto"
               className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
               role="status"
             >
