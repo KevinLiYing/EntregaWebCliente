@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { getPokemonCollection } from './services/pokeApi'
+import { transformPokemonData } from './utils/pokemon'
 
 const bulbasaurArtwork =
   'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png'
@@ -38,10 +40,45 @@ function ThemeToggle({ isDark, onToggle }) {
 
 export function App() {
   const [isDark, setIsDark] = useState(false)
+  const [pokemon, setPokemon] = useState([])
+  const [isLoadingPokemon, setIsLoadingPokemon] = useState(true)
+  const [pokemonError, setPokemonError] = useState('')
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', isDark)
   }, [isDark])
+
+  useEffect(() => {
+    let isMounted = true
+
+    async function loadPokemon() {
+      try {
+        const result = await getPokemonCollection(6)
+
+        if (isMounted) {
+          setPokemon(transformPokemonData(result))
+        }
+      } catch (requestError) {
+        if (isMounted) {
+          setPokemonError(
+            requestError instanceof Error
+              ? requestError.message
+              : 'No se pudo cargar la colección de Pokémon.',
+          )
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoadingPokemon(false)
+        }
+      }
+    }
+
+    loadPokemon()
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
 
   return (
     <div className="min-h-screen bg-paper font-display text-ink transition-colors duration-300 dark:bg-ink dark:text-paper">
@@ -143,7 +180,6 @@ export function App() {
         <section
           aria-label="Datos de la región de Kanto"
           className="border-y border-line dark:border-white/10"
-          id="coleccion"
         >
           <div className="mx-auto grid max-w-7xl grid-cols-1 divide-y divide-line px-5 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-8 lg:px-12 dark:divide-white/10">
             <div className="flex items-center gap-4 py-5 sm:justify-center sm:py-7">
@@ -159,6 +195,100 @@ export function App() {
               <span className="text-xs font-bold uppercase leading-5 tracking-[0.14em] text-muted dark:text-paper/60">Historias<br />por vivir</span>
             </div>
           </div>
+        </section>
+
+        <section
+          aria-busy={isLoadingPokemon}
+          aria-labelledby="collection-title"
+          className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24"
+          id="coleccion"
+        >
+          <div className="mb-8 flex flex-col gap-5 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-moss dark:text-citrus">
+                Tu bitácora empieza aquí
+              </p>
+              <h2
+                className="mt-3 max-w-xl text-3xl font-black leading-tight tracking-tight sm:text-4xl"
+                id="collection-title"
+              >
+                Seis encuentros para abrir camino.
+              </h2>
+            </div>
+            <p className="max-w-sm text-sm leading-6 text-muted dark:text-paper/60">
+              Fichas reales de PokéAPI: descubre su tipo y sus estadísticas base.
+            </p>
+          </div>
+
+          {isLoadingPokemon && (
+            <div
+              aria-label="Cargando Pokémon"
+              className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+              role="status"
+            >
+              {Array.from({ length: 6 }, (_, index) => (
+                <div
+                  aria-hidden="true"
+                  className="animate-pulse rounded-3xl border border-line p-4 dark:border-white/10"
+                  key={index}
+                >
+                  <div className="aspect-[4/3] rounded-2xl bg-line dark:bg-white/10" />
+                  <div className="mt-5 h-5 w-2/5 rounded bg-line dark:bg-white/10" />
+                  <div className="mt-3 h-3 w-1/3 rounded bg-line dark:bg-white/10" />
+                </div>
+              ))}
+            </div>
+          )}
+
+          {pokemonError && (
+            <p
+              className="rounded-2xl border border-clay/40 bg-clay/10 p-5 text-sm leading-6 text-ink dark:text-paper"
+              role="alert"
+            >
+              No se pudo cargar la colección. {pokemonError} Recarga la página para volver a intentarlo.
+            </p>
+          )}
+
+          {!isLoadingPokemon && !pokemonError && (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {pokemon.map((item) => (
+                <article
+                  className="group rounded-3xl border border-line bg-white p-4 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-ink/5 dark:border-white/10 dark:bg-white/[0.03] dark:hover:shadow-black/20"
+                  key={item.id}
+                >
+                  <div className="flex items-center justify-between gap-3 text-xs font-bold text-muted dark:text-paper/55">
+                    <span>N.º {String(item.id).padStart(3, '0')}</span>
+                    <span>{item.statsTotal} puntos base</span>
+                  </div>
+                  <div className="mt-4 grid aspect-[4/3] place-items-center overflow-hidden rounded-2xl bg-paper transition-colors group-hover:bg-citrus/20 dark:bg-white/5 dark:group-hover:bg-citrus/10">
+                    {item.image ? (
+                      <img
+                        alt={item.name}
+                        className="h-full w-full object-contain p-5 transition duration-300 group-hover:scale-105"
+                        loading="lazy"
+                        src={item.image}
+                      />
+                    ) : (
+                      <span className="text-sm text-muted dark:text-paper/50">Imagen no disponible</span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-end justify-between gap-3 px-1 pb-1 pt-5">
+                    <h3 className="text-xl font-black capitalize tracking-tight">{item.name}</h3>
+                    <div aria-label={`Tipos: ${item.types.join(', ')}`} className="flex flex-wrap gap-2">
+                      {item.types.map((type) => (
+                        <span
+                          className="rounded-full bg-citrus/50 px-3 py-1 text-[0.68rem] font-bold capitalize text-ink dark:bg-citrus/15 dark:text-citrus"
+                          key={type}
+                        >
+                          {type}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
 
         <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:px-12" id="filosofia">
