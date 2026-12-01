@@ -1,20 +1,50 @@
-# PokeAPI
+# Kanto Field Notes
 
-Misión M3
+Landing page para descubrir los Pokémon de Kanto, basada en la Pokédex de la
+entrega 3. La colección carga datos reales de [PokéAPI](https://pokeapi.co/).
+
+## Tecnología
+
+- React 19 y Vite
+- Tailwind CSS v4.3.5 con el plugin oficial de Vite
+- Configuración CSS-first en `src/index.css` mediante `@import`, `@theme` y
+  tokens de color, tipografía y animación
+- Sin `tailwind.config.js`
+
+## Funcionalidades
+
+- Diseño responsive mobile-first con tema claro y oscuro.
+- Fichas de Pokémon con imagen, tipos y estadísticas base.
+- Búsqueda por nombre, filtro por tipo y orden por número o estadísticas.
+- Estados de carga, error y resultados vacíos.
 
 ## Cómo probarlo
-Dentro de mi-app utilizar 'npm run dev' para correr el servidor. Hacerle el click al enlace localhost y utilizar la página web. En la página web se verán los pokemos de kanto y hay un buscador en el que puedes buscar el que quieras. La página indica el tipo, nombre y puntos de estadísticas totales del pokemon.
 
-## Uso de IA 
-Utilice la IA para cambiar los componentes y añadir props a ellos.
+Desde esta carpeta:
 
-Ejemplo: Vamos a ir componente por componente añadiendo props
+```bash
+npm install
+npm run dev
+```
 
-Ejemplo: Enlazame los cambios de components a la app para poder probarlo.
+Para validar la entrega:
 
-## Autopsia
-1. He separado las interfaces en varios componentes de la app en vez de implementarlo todo en la app.jsx. Así, todo tiene un comportamiento especifico y es más fácil de leer. Los componentes ahora tienen props para que sean más flexibles con su comportamiento y sea más fácil de modificar.
+```bash
+npm run lint
+npm run build
+```
 
-2. Al recorrer los Pokémon utilizo pokemon.id como key en vez de utilizar el índice del array como dictado en clase que debería ser.
+## Uso de IA
 
-3. La estructura de carpetas tenemos los componentes que son los visuales de la página, el services que conseguirá los datos de la api y los utils que serán funciones para filtrar, ordenar o buscar.
+Se usó Copilot como apoyo para configurar Tailwind CSS v4 y desarrollar la
+landing, sus estilos responsive y la integración de PokéAPI con búsqueda,
+filtros y orden. Revisé los cambios, comprobé la versión instalada de Tailwind
+y validé build, lint, carga de la colección, interacciones y diseño en anchos de
+360, 768 y 1280 píxeles. Los commits los realiza manualmente el autor.
+
+## Estructura
+
+- `src/App.jsx`: landing, tema y controles de la colección.
+- `src/services/pokeApi.js`: peticiones a PokéAPI.
+- `src/utils/pokemon.js`: transformación, búsqueda y orden de datos.
+- `src/index.css`: importación de Tailwind, tokens y animación.
