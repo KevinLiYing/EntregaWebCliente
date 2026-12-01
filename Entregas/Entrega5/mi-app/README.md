@@ -3,6 +3,14 @@
 Landing page para descubrir los Pokémon de Kanto, basada en la Pokédex de la
 entrega 3. La colección carga datos reales de [PokéAPI](https://pokeapi.co/).
 
+## Tecnología y diseño
+
+- React 19 y Vite.
+- Tailwind CSS v4.3.5 con el plugin oficial de Vite.
+- Configuración CSS-first en `src/index.css`: `@import`, `@theme`, tokens de
+  color y tipografía, y la utilidad de animación `animate-enter`.
+- No se utiliza `tailwind.config.js`.
+
 ## Funcionalidades
 
 - Diseño responsive mobile-first con tema claro y oscuro.
@@ -28,11 +36,20 @@ npm run build
 
 ## Uso de IA
 
-Se usó Copilot como apoyo para configurar Tailwind CSS v4 y desarrollar la
-landing, sus estilos responsive y la integración de PokéAPI con búsqueda,
-filtros y orden. Revisé los cambios, comprobé la versión instalada de Tailwind
-y validé build, lint, carga de la colección, interacciones y diseño en anchos de
-360, 768 y 1280 píxeles. Los commits los realiza manualmente.
+Usé Copilot en VS Code para configurar Tailwind CSS v4, desarrollar la landing,
+conectar PokéAPI y añadir búsqueda, filtros y orden. Estos son dos prompts que
+utilicé:
+
+- «Maqueta una landing page real (de un producto inventado o de tu proyecto) con
+  Tailwind CSS v4: responsive de móvil a escritorio, modo oscuro y un sistema de
+  diseño coherente con @theme.»
+- «Haz que se vean los 151 pokemons no solo 6»
+
+Escribí los requisitos y prompts, elegí basar la página en la entrega 3 y revisé
+el resultado; Copilot generó el JSX y las clases Tailwind de esta landing.
+Verifiqué la versión instalada, ejecuté `npm run lint` y `npm run build`, y
+comprobé en el navegador la colección completa, los filtros y los anchos de
+360, 768 y 1280 píxeles. Los commits los realicé manualmente.
 
 ## Autopsia
 

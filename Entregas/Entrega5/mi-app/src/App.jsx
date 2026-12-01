@@ -126,13 +126,13 @@ export function App() {
       </header>
 
       <main>
-        <section className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-14 pt-10 sm:px-8 sm:pb-20 sm:pt-14 md:grid-cols-2 lg:gap-16 lg:px-12 lg:pb-24 lg:pt-16">
+        <section className="mx-auto grid max-w-7xl items-center gap-10 px-5 pb-14 pt-10 sm:px-8 sm:pb-20 sm:pt-14 md:grid-cols-2 md:gap-8 lg:gap-16 lg:px-12 lg:pb-24 lg:pt-16">
           <div className="animate-enter">
             <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-line px-3 py-2 text-[0.68rem] font-bold uppercase tracking-[0.16em] text-moss dark:border-white/15 dark:text-citrus">
               <span aria-hidden="true" className="size-2 rounded-full bg-clay" />
               Una guía de campo para Kanto
             </p>
-            <h1 className="max-w-2xl text-[clamp(3.25rem,12vw,6.6rem)] font-black leading-[0.91] tracking-[-0.075em]">
+            <h1 className="max-w-2xl text-[clamp(3.25rem,8vw,6.6rem)] font-black leading-[0.91] tracking-[-0.075em]">
               Sal ahí
               <br />
               fuera. <span className="text-clay">Hay</span>
